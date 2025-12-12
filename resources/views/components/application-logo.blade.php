@@ -1,0 +1,1 @@
+<img src="{{ asset('logo-telkom.png') }}" alt="Logo Telkom University" {{ $attributes->merge(['class' => 'h-24 w-auto']) }}>
