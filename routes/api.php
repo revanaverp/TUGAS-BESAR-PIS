@@ -9,21 +9,16 @@ use App\Http\Controllers\Api\ItemController;
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
+| Di sini tempat mendaftarkan API routes untuk aplikasi.
+| Routes ini otomatis pakai prefix "api".
 |
 */
 
-// Route Default (Bawaan Laravel untuk cek user login)
-Route::get('/user', function (Request $request) {
+// API Public (Bisa diakses tanpa login)
+Route::get('/items', [ItemController::class, 'index']); // Ambil semua data
+Route::get('/items/{id}', [ItemController::class, 'show']); // Ambil 1 data
+
+// API User (Bawaan Laravel, biarkan saja)
+Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
-})->middleware('auth:sanctum');
-
-// --- API KAMPUSFINDS ---
-
-// 1. Ambil Semua Data Barang (GET http://127.0.0.1:8000/api/items)
-Route::get('/items', [ItemController::class, 'index']);
-
-// 2. Ambil Detail 1 Barang (GET http://127.0.0.1:8000/api/items/1)
-Route::get('/items/{id}', [ItemController::class, 'show']);
+});

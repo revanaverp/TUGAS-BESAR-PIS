@@ -9,30 +9,26 @@ use Illuminate\Http\Request;
 class ItemController extends Controller
 {
     /**
-     * index
-     * Mengambil semua data barang (Lost & Found)
+     * GET /api/items
+     * Mengambil semua data barang
      */
     public function index()
     {
-        // 1. Ambil data dari database (terbaru dulu)
         $items = Item::latest()->get();
 
-        // 2. Kembalikan dalam format JSON
-        // Kita bungkus dengan status agar Frontend tahu request sukses
         return response()->json([
             'success' => true,
-            'message' => 'List Data Barang Lost & Found',
+            'message' => 'List Data Barang',
             'data'    => $items
         ], 200);
     }
 
     /**
-     * show
-     * Mengambil detail 1 barang berdasarkan ID
+     * GET /api/items/{id}
+     * Mengambil detail 1 barang
      */
     public function show($id)
     {
-        // Cari barang, jika tidak ketemu langsung error 404
         $item = Item::find($id);
 
         if ($item) {
@@ -41,11 +37,11 @@ class ItemController extends Controller
                 'message' => 'Detail Data Barang',
                 'data'    => $item
             ], 200);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Barang tidak ditemukan',
-            ], 404);
         }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Barang tidak ditemukan',
+        ], 404);
     }
 }
