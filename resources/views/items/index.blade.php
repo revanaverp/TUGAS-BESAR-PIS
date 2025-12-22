@@ -1,149 +1,120 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KampusFinds - Telkom University</title>
-    
-    <link rel="icon" type="image/png" href="{{ asset('logo_telyu_new.png') }}">
-    
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-50 font-sans antialiased text-gray-800">
-
-    <nav class="bg-white shadow-md border-b-4 border-red-700 mb-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-20">
-                <div class="flex items-center gap-3">
-                    <img src="{{ asset('logo_telyu_new.png') }}" class="h-10 w-auto" alt="Logo">
-                    <a href="{{ route('items.index') }}" class="text-2xl font-bold text-red-700 tracking-tight">KampusFinds</a>
+<x-app-layout>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <header class="mt-8 mb-8 py-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                
+                <div>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-gray-900 tracking-tight leading-tight">Lost & Found</h1>
+                    <p class="mt-3 text-base md:text-lg text-gray-600 max-w-2xl leading-relaxed">Platform pencarian barang hilang civitas akademika <span class="text-red-600 font-semibold">Telkom University</span>. Temukan atau laporkan barang dengan cepat.</p>
+                    
+                    <div class="mt-6 flex items-center gap-3 flex-wrap">
+                        <a href="{{ route('items.create') }}" class="inline-flex items-center gap-2 bg-red-600 text-white px-5 h-12 rounded-lg shadow hover:bg-red-700 transition font-semibold">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Buat Laporan
+                        </a>
+                        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 bg-white border border-gray-200 px-5 h-12 rounded-lg shadow-sm hover:shadow transition text-gray-700 font-medium">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h18v18H3z"></path></svg>
+                            Dashboard
+                        </a>
+                    </div>
                 </div>
-                <div class="flex items-center space-x-6">
-                    @auth
-                        @if(Auth::user()->role === 'admin')
-                            <a href="{{ route('admin.dashboard') }}" class="text-red-600 font-bold hover:underline">Admin Panel</a>
-                        @endif
-                        <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-red-700 font-medium transition">Dashboard</a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-full hover:bg-red-100 hover:text-red-700 text-sm font-semibold transition">Logout</button>
+
+                <div>
+                    <form action="{{ route('items.index') }}" method="GET" class="relative">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama barang, lokasi, atau kata kunci..." class="w-full rounded-full border border-gray-200 h-12 pl-5 pr-28 shadow-sm focus:ring-2 focus:ring-red-200 focus:border-red-400 text-sm transition" />
+                        <button type="submit" class="absolute right-1 top-1/2 -translate-y-1/2 bg-red-600 text-white px-6 h-10 rounded-full hover:bg-red-700 shadow font-medium transition">Cari</button>
+                    </form>
+                    
+                    <div class="mt-4 flex items-center gap-3">
+                        <form action="{{ route('items.index') }}" method="GET" class="w-full">
+                            <select name="category" onchange="this.form.submit()" class="w-full rounded-lg border border-gray-200 h-10 px-3 bg-white text-sm shadow-sm cursor-pointer hover:border-gray-300 focus:ring-red-200 focus:border-red-400">
+                                <option value="">📂 Semua Kategori</option>
+                                <option value="Elektronik" {{ request('category') == 'Elektronik' ? 'selected' : '' }}>📱 Elektronik</option>
+                                <option value="Dokumen" {{ request('category') == 'Dokumen' ? 'selected' : '' }}>🪪 Dokumen</option>
+                                <option value="Kunci" {{ request('category') == 'Kunci' ? 'selected' : '' }}>🔑 Kunci</option>
+                                <option value="Pakaian" {{ request('category') == 'Pakaian' ? 'selected' : '' }}>🎒 Pakaian/Tas</option>
+                                <option value="Aksesoris" {{ request('category') == 'Aksesoris' ? 'selected' : '' }}>🕶️ Aksesoris</option>
+                                <option value="Lain-lain" {{ request('category') == 'Lain-lain' ? 'selected' : '' }}>📦 Lain-lain</option>
+                            </select>
                         </form>
-                    @else
-                        <a href="{{ route('login') }}" class="text-gray-600 hover:text-red-700 font-medium transition">Login</a>
-                        <a href="{{ route('register') }}" class="bg-red-700 text-white px-5 py-2 rounded-full hover:bg-red-800 shadow-md transition font-medium">Daftar</a>
-                    @endauth
+                        
+                        <div class="hidden sm:flex items-center gap-2">
+                            <button class="px-3 h-10 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 hover:bg-gray-50">Filter</button>
+                        </div>
+                    </div>
                 </div>
+                
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
         @if(session('success'))
-            <div class="bg-green-50 border-l-4 border-green-500 text-green-800 px-4 py-3 shadow-sm rounded-r mb-6 flex items-center">
-                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <div class="mb-8 p-4 rounded-xl bg-green-50 border-l-4 border-green-500 text-green-800 flex items-center shadow-sm">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 {{ session('success') }}
             </div>
         @endif
 
-        <div class="flex flex-col md:flex-row justify-between items-end mb-8 gap-4 border-b pb-6">
-            <div>
-                <h1 class="text-4xl font-extrabold text-gray-900">Lost & Found</h1>
-                <p class="text-gray-500 mt-2 text-lg">Platform pencarian barang hilang civitas akademika <span class="text-red-700 font-bold">Telkom University</span>.</p>
-            </div>
-            
-            <a href="{{ route('items.create') }}" class="bg-red-700 text-white px-6 py-3 rounded-lg hover:bg-red-800 shadow-lg hover:shadow-xl font-semibold transition transform hover:-translate-y-1 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Buat Laporan Baru
-            </a>
-        </div>
-
-        <form action="{{ route('items.index') }}" method="GET" class="mb-10 bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col md:flex-row gap-4 items-center">
-            
-            <div class="relative flex-grow w-full">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </span>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama barang atau lokasi... (Tekan Enter)" class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-red-500 focus:ring focus:ring-red-200 focus:ring-opacity-50 transition">
-            </div>
-
-            <div class="w-full md:w-1/3 lg:w-1/4">
-                <select name="category" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-red-500 focus:ring focus:ring-red-200 transition cursor-pointer text-gray-700 bg-gray-50 hover:bg-white">
-                    <option value="">📂 Semua Kategori</option>
-                    <option value="Elektronik" {{ request('category') == 'Elektronik' ? 'selected' : '' }}>📱 Elektronik</option>
-                    <option value="Dokumen" {{ request('category') == 'Dokumen' ? 'selected' : '' }}>🪪 Dokumen (KTM/Dompet)</option>
-                    <option value="Kunci" {{ request('category') == 'Kunci' ? 'selected' : '' }}>🔑 Kunci</option>
-                    <option value="Pakaian" {{ request('category') == 'Pakaian' ? 'selected' : '' }}>🎒 Pakaian/Tas</option>
-                    <option value="Aksesoris" {{ request('category') == 'Aksesoris' ? 'selected' : '' }}>🕶️ Aksesoris</option>
-                    <option value="Lain-lain" {{ request('category') == 'Lain-lain' ? 'selected' : '' }}>📦 Lain-lain</option>
-                </select>
-            </div>
-            
-        </form>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <section class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 pb-20">
             @forelse($items as $item)
-                <div class="bg-white rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-300 border border-gray-100 group overflow-hidden flex flex-col h-full">
-                    <div class="relative h-56 bg-gray-100 overflow-hidden flex-shrink-0">
-                        <div class="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity z-10"></div>
-                        
-                        <span class="absolute top-4 right-4 px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-md text-white shadow-sm z-20 {{ $item->type == 'lost' ? 'bg-red-600' : 'bg-green-600' }}">
-                            {{ $item->type == 'lost' ? 'Kehilangan' : 'Ditemukan' }}
-                        </span>
-                        
+                <article class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100 flex flex-col hover:shadow-xl hover:-translate-y-1 transition duration-300">
+                    <div class="relative h-48 bg-gray-100 overflow-hidden group">
                         @if($item->image_path)
-                            <img src="{{ asset('storage/' . $item->image_path) }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
+                            <img loading="lazy" src="{{ asset('storage/' . $item->image_path) }}" alt="{{ $item->title }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
                         @else
-                            <div class="flex flex-col items-center justify-center h-full text-gray-400">
-                                <svg class="w-16 h-16 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                <span class="text-sm font-medium">No Image</span>
+                            <div class="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50">
+                                <svg class="w-12 h-12 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                             </div>
                         @endif
+
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-white shadow-sm {{ $item->type == 'lost' ? 'bg-red-600' : 'bg-emerald-600' }}">
+                            {{ $item->type == 'lost' ? 'Kehilangan' : 'Ditemukan' }}
+                        </span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 text-gray-700 backdrop-blur-sm shadow-sm">
+                            {{ $item->category }}
+                        </span>
                     </div>
 
-                    <div class="p-6 flex flex-col flex-grow">
-                        <div class="mb-2">
-                            <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded border border-red-100">
-                                {{ $item->category }}
-                            </span>
-                        </div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="text-lg font-bold text-gray-900 mb-1 leading-snug line-clamp-1 hover:text-red-600 transition-colors">
+                            <a href="{{ route('items.show', $item) }}">{{ $item->title }}</a>
+                        </h3>
+                        <p class="text-xs text-gray-500 leading-relaxed mb-4 line-clamp-2">{{ $item->description }}</p>
 
-                        <div class="mb-4 flex-grow">
-                            <h2 class="text-xl font-bold text-gray-900 mb-1 truncate group-hover:text-red-700 transition-colors">{{ $item->title }}</h2>
-                            <p class="text-gray-500 text-sm line-clamp-2">{{ $item->description }}</p>
-                        </div>
-                        
-                        <div class="flex items-center justify-between text-sm text-gray-500 border-t border-gray-100 pt-4 mt-auto">
-                            <div class="flex items-center gap-1">
-                                <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <div class="mt-auto flex items-center justify-between text-xs text-gray-400 border-t border-gray-50 pt-3 mb-4">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <svg class="w-3.5 h-3.5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 <span class="truncate max-w-[120px]">{{ $item->location }}</span>
                             </div>
-                            <div class="text-gray-400 text-xs whitespace-nowrap">
-                                {{ \Carbon\Carbon::parse($item->date_event)->diffForHumans() }}
-                            </div>
+                            <div class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->date_event)->diffForHumans() }}</div>
                         </div>
-                        
-                        <a href="{{ route('items.show', $item) }}" class="mt-4 block w-full text-center bg-gray-50 text-gray-700 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 font-semibold text-sm transition border border-gray-200">
-                            Lihat Detail
-                        </a>
+
+                        <div class="flex gap-3">
+                            <a href="{{ route('items.show', $item) }}" class="flex-1 flex items-center justify-center h-9 rounded-lg border border-gray-200 bg-gray-50 text-xs font-bold text-gray-600 hover:bg-white hover:border-gray-300 transition">
+                                Detail
+                            </a>
+                            <a href="{{ route('items.show', $item) }}#contact" class="px-4 flex items-center justify-center h-9 rounded-lg bg-red-600 text-white text-xs font-bold hover:bg-red-700 shadow-sm hover:shadow transition">
+                                Hubungi
+                            </a>
+                        </div>
                     </div>
-                </div>
+                </article>
             @empty
-                <div class="col-span-3 flex flex-col items-center justify-center py-20 text-center">
-                    <div class="bg-gray-100 p-6 rounded-full mb-4">
-                        <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <div class="col-span-full flex flex-col items-center justify-center py-20 text-center">
+                    <div class="w-24 h-24 rounded-full bg-gray-50 flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
                     <h3 class="text-xl font-bold text-gray-900">Belum ada barang dilaporkan</h3>
-                    <p class="text-gray-500 mt-2 max-w-sm mx-auto">Atau belum ada yang cocok dengan kategori/pencarian ini.</p>
+                    <p class="text-gray-500 mt-2 text-sm max-w-sm mx-auto">Coba ubah kata kunci pencarian atau filter kategori, atau jadilah yang pertama melaporkan.</p>
                 </div>
             @endforelse
-        </div>
-    </main>
-    
-    <footer class="bg-gray-800 text-white mt-20 py-8">
+        </section>
+    </div>
+
+    <footer class="mt-auto py-10 border-t border-gray-100 bg-white">
         <div class="max-w-7xl mx-auto px-4 text-center">
-            <p>&copy; {{ date('Y') }} KampusFinds - Telkom University Project.</p>
+            <p class="text-sm text-gray-400 font-medium">&copy; {{ date('Y') }} <span class="text-red-600 font-bold">KampusFinds</span>. Telkom University Project.</p>
         </div>
     </footer>
-</body>
-</html>
+</x-app-layout>

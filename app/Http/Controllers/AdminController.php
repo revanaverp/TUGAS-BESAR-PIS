@@ -2,97 +2,131 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Item;
-use App\Models\User;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Item;
+use App\Models\User; // Import Model User
+use Illuminate\Support\Facades\Hash; // Import Hash untuk enkripsi password
+use Illuminate\Validation\Rules;
 
 class AdminController extends Controller
 {
     /**
-     * Menampilkan Dashboard Admin (Statistik & Data)
+     * Dashboard Admin
+     * Menampilkan statistik dan daftar data
      */
     public function index()
     {
-        // Hitung total data untuk statistik
-        $totalItems = Item::count();
-        // Hitung user yang role-nya student saja
-        $totalUsers = User::where('role', 'student')->count();
-        
-        // Ambil SEMUA data barang (terbaru di atas)
-        $allItems = Item::with('user')->latest()->get();
-        
-        // Ambil SEMUA data user (kecuali admin sendiri)
-        $allUsers = User::where('role', '!=', 'admin')->get();
+        // 1. Ambil Statistik
+        $reports_count = Item::count();
+        $users_count = User::count(); // Menghitung total semua user terdaftar
 
-        return view('admin.dashboard', compact('totalItems', 'totalUsers', 'allItems', 'allUsers'));
+        // 2. Ambil Data untuk Tabel
+        $items = Item::latest()->get(); // Data Barang
+        $users = User::latest()->get(); // Data User
+
+        // 3. Kirim ke View
+        return view('admin.dashboard', compact('items', 'users', 'reports_count', 'users_count'));
     }
 
     /**
-     * Admin menghapus barang (Bisa hapus punya siapa saja)
+     * Hapus Barang (Item)
      */
-    public function destroyItem(Item $item)
+    public function destroyItem($id)
     {
-        if ($item->image_path) {
-            Storage::disk('public')->delete($item->image_path);
+        $item = Item::findOrFail($id);
+        
+        // Hapus gambar jika ada (opsional, praktik yang baik agar storage tidak penuh)
+        if ($item->image_path && file_exists(storage_path('app/public/' . $item->image_path))) {
+            unlink(storage_path('app/public/' . $item->image_path));
         }
-        
+
         $item->delete();
-        
-        return redirect()->back()->with('success', 'Admin: Laporan berhasil dihapus.');
+
+        return redirect()->back()->with('success', 'Laporan barang berhasil dihapus.');
     }
 
     /**
-     * Admin menghapus user (Banned mahasiswa)
+     * Hapus User
      */
-    public function destroyUser(User $user)
+    public function destroyUser($id)
     {
-        // Hapus user (Data barang miliknya juga akan terhapus jika setting database cascade, 
-        // atau tetap ada tapi tanpa pemilik)
+        $user = User::findOrFail($id);
+        
+        // Mencegah Admin menghapus dirinya sendiri
+        if ($user->id == auth()->id()) {
+            return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+
         $user->delete();
-        
-        return redirect()->back()->with('success', 'Admin: User berhasil dihapus.');
+
+        return redirect()->back()->with('success', 'User berhasil dihapus.');
     }
 
     /**
-     * [BARU] Menampilkan Form Edit khusus Admin
+     * Edit Barang (Tampilkan Form)
      */
-    public function editItem(Item $item)
+    public function editItem($id)
     {
-        return view('admin.edit', compact('item'));
+        $item = Item::findOrFail($id);
+        return view('admin.items.edit', compact('item'));
     }
 
     /**
-     * [BARU] Menyimpan Perubahan Data dari Admin
+     * Update Barang (Proses Simpan Perubahan)
      */
-    public function updateItem(Request $request, Item $item)
+    public function updateItem(Request $request, $id)
     {
-        // Validasi input
+        $item = Item::findOrFail($id);
+
         $request->validate([
-            'title' => 'required',
-            'category' => 'required',
-            'type' => 'required',
-            'status' => 'required', // Admin berhak mengubah status (active/resolved)
-            'image' => 'nullable|image|max:10240', // Max 10MB
+            'title' => 'required|string|max:255',
+            'category' => 'required|string',
+            'status' => 'required|in:active,resolved',
         ]);
 
-        // Ambil semua data input kecuali gambar
-        $data = $request->except('image');
+        $item->update([
+            'title' => $request->title,
+            'category' => $request->category,
+            'status' => $request->status,
+        ]);
 
-        // Jika Admin mengupload gambar baru
-        if ($request->hasFile('image')) {
-            // 1. Hapus gambar lama jika ada
-            if ($item->image_path) {
-                Storage::disk('public')->delete($item->image_path);
-            }
-            // 2. Simpan gambar baru
-            $path = $request->file('image')->store('items_images', 'public');
-            $data['image_path'] = $path;
-        }
+        return redirect()->route('admin.dashboard')->with('success', 'Data barang berhasil diperbarui.');
+    }
 
-        // Update database
-        $item->update($data);
+    // --- FITUR BARU: TAMBAH USER ---
 
-        return redirect()->route('admin.dashboard')->with('success', 'Admin: Data laporan berhasil diperbarui!');
+    /**
+     * Tampilkan Form Tambah User
+     */
+    public function createUser()
+    {
+        return view('admin.users.create');
+    }
+
+    /**
+     * Proses Simpan User Baru
+     */
+    public function storeUser(Request $request)
+    {
+        // 1. Validasi Input
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'password' => ['required', 'confirmed', 'min:8'], // Wajib konfirmasi password
+            'usertype' => ['required', 'in:user,admin'], // Pilihan role
+        ]);
+
+        // 2. Simpan ke Database
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password), // Enkripsi password
+            'usertype' => $request->usertype,
+            'email_verified_at' => now(), // Otomatis verifikasi email agar bisa langsung login
+        ]);
+
+        // 3. Kembali ke Dashboard dengan pesan sukses
+        return redirect()->route('admin.dashboard')->with('success', 'User baru berhasil ditambahkan!');
     }
 }
